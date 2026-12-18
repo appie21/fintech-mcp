@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Fintech AI</string>
+    <string name="appfn_description">Calculates loan EMIs and validates IBANs.</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
+    appfn:instructions="This app calculates reducing-balance loan EMIs and validates IBANs with mod-97 check digits."
+    appfn:displayDescription="@string/appfn_description" />

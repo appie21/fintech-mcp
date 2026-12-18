@@ -1,0 +1,14 @@
+*.flag
+*.iml
+*.log
+.gradle/
+.idea/
+.kotlin/
+android-app/.gradle/
+android-app/app/build/
+android-app/build/
+build/
+local.properties
+local.secrets.ps1
+logs/
+tools/
