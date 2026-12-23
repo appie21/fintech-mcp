@@ -24,7 +24,7 @@ function Get-ApiKey {
   return $null
 }
 function Save-Secret([string]$name, [string]$value) {
-  $lines = @(); if (Test-Path $Secrets) { $lines = Get-Content $Secrets | Where-Object { $_ -notmatch "^\`$env:$name\s*=" } }
+  $lines = @(); if (Test-Path $Secrets) { $lines = @(Get-Content $Secrets | Where-Object { $_ -notmatch "^\`$env:$name\s*=" }) }
   $lines += "`$env:$name = '$value'"
   Set-Content -Path $Secrets -Value $lines
   Set-Item -Path "env:$name" -Value $value
