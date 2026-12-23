@@ -3,7 +3,9 @@ package dev.arpit.backend
 import io.ktor.client.HttpClient
 import io.ktor.client.request.header
 import io.modelcontextprotocol.kotlin.sdk.client.Client
+import io.modelcontextprotocol.kotlin.sdk.client.ClientOptions
 import io.modelcontextprotocol.kotlin.sdk.client.StreamableHttpClientTransport
+import io.modelcontextprotocol.kotlin.sdk.client.VersionNegotiationMode
 import io.modelcontextprotocol.kotlin.sdk.types.CallToolRequest
 import io.modelcontextprotocol.kotlin.sdk.types.CallToolRequestParams
 import io.modelcontextprotocol.kotlin.sdk.types.Implementation
@@ -45,7 +47,11 @@ class Agent(
     private val mcpToken: String?,
 ) {
     suspend fun answer(question: String): ChatAnswer {
-        val mcp = Client(Implementation(name = "fintech-backend", version = "0.2.0"))
+        // Auto: try the 2026-07-28 protocol first, fall back to the `initialize` handshake.
+        val mcp = Client(
+            Implementation(name = "fintech-backend", version = "0.2.0"),
+            ClientOptions(versionNegotiation = VersionNegotiationMode.Auto),
+        )
         mcp.connect(
             StreamableHttpClientTransport(http, mcpUrl, requestBuilder = {
                 mcpToken?.let { header("Authorization", "Bearer $it") }

@@ -16,6 +16,7 @@ dependencies {
     testImplementation(kotlin("test"))
     testImplementation(libs.mcp.kotlin.client)
     testImplementation(libs.mcp.kotlin.testing)
+    testImplementation(libs.ktor.client.cio)
     testImplementation(libs.kotlinx.coroutines.test)
 }
 java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }

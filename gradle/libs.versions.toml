@@ -1,6 +1,6 @@
 [versions]
 kotlin = "2.4.21"
-mcp-kotlin = "0.16.0"
+mcp-kotlin = "0.17.0"
 ktor = "3.6.1"
 coroutines = "1.11.0"
 serialization = "1.12.0"

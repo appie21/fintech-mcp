@@ -2,13 +2,14 @@ package dev.arpit.fintechmcp
 
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCallPipeline
 import io.ktor.server.application.call
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.response.respond
 import io.modelcontextprotocol.kotlin.sdk.server.StdioServerTransport
-import io.modelcontextprotocol.kotlin.sdk.server.mcpStreamableHttp
+import io.modelcontextprotocol.kotlin.sdk.server.mcpStatelessStreamableHttp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
 import kotlinx.io.asSink
@@ -39,17 +40,22 @@ private fun runStdio(): Unit = runBlocking {
 
 private fun runHttp(port: Int, token: String?) {
     System.err.println("fintech-mcp: HTTP on http://127.0.0.1:$port/mcp (auth: ${if (token != null) "bearer token" else "none, localhost only"})")
-    embeddedServer(CIO, host = "127.0.0.1", port = port) {
-        if (token != null) {
-            intercept(ApplicationCallPipeline.Plugins) {
-                if (call.request.headers[HttpHeaders.Authorization] != "Bearer $token") {
-                    call.respond(HttpStatusCode.Unauthorized)
-                    finish()
-                }
+    embeddedServer(CIO, host = "127.0.0.1", port = port) { fintechMcp(token) }.start(wait = true)
+}
+
+/** The HTTP app on its own, so tests can run it on a free port. */
+internal fun Application.fintechMcp(token: String?) {
+    if (token != null) {
+        intercept(ApplicationCallPipeline.Plugins) {
+            if (call.request.headers[HttpHeaders.Authorization] != "Bearer $token") {
+                call.respond(HttpStatusCode.Unauthorized)
+                finish()
             }
         }
-        // Behind a tunnel the Host header is the public hostname, so the localhost-only
-        // DNS-rebinding check is replaced by the bearer token.
-        mcpStreamableHttp(enableDnsRebindingProtection = token == null) { buildServer() }
-    }.start(wait = true)
+    }
+    // Stateless: one endpoint serves both the 2026-07-28 protocol and older clients that still
+    // send `initialize`. No sessions are kept, so any instance can answer any request.
+    // Behind a tunnel the Host header is the public hostname, so the localhost-only
+    // DNS-rebinding check is replaced by the bearer token.
+    mcpStatelessStreamableHttp(enableDnsRebindingProtection = token == null) { buildServer() }
 }
